@@ -387,8 +387,16 @@ npm install mapp-fashion-react-native-sdk@latest
 npx expo install expo-secure-store
 ```
 
-Switch the adapter import to `mapp-fashion-react-native-sdk/expo` and keep
-passing it as the provider's `storage` prop. Then remove the standalone package.
+In the file that renders `DressipiProvider` (such as `app/_layout.tsx` in an
+Expo Router app), replace the adapter import.
+
+```diff
+-import { SecureStoreAdapter } from 'mapp-fashion-react-native-sdk-expo';
++import { SecureStoreAdapter } from 'mapp-fashion-react-native-sdk/expo';
+```
+
+Keep passing `storage={new SecureStoreAdapter()}` to `DressipiProvider`. Then
+remove the standalone package.
 
 ```bash
 npm uninstall mapp-fashion-react-native-sdk-expo
