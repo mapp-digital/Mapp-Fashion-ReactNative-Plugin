@@ -5,7 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/). Before 1.0.0, a
 minor version bump can contain breaking changes.
 
-## [1.0.0] - Unreleased
+## [1.1.0] - Unreleased
+
+### Added
+
+- Expo apps can import `SecureStoreAdapter` from
+  `mapp-fashion-react-native-sdk/expo`. The app supplies its Expo-compatible
+  `expo-secure-store` and passes the adapter to `DressipiProvider`. Existing
+  credential and consent storage is compatible with the standalone adapter's
+  format. React Native CLI apps continue to use Keychain by default.
+  [SDK-2294](https://mapp.atlassian.net/browse/SDK-2294)
+
+## [1.0.0] - 2026-11-20
 
 This release moves Fashion from Snowplow React Native tracker 2.x to 4.x and
 migrates recommendations to Fashion API v2. The existing recommendation hooks

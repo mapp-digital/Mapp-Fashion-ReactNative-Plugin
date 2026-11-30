@@ -1,6 +1,6 @@
 {
   "name": "mapp-fashion-react-native-sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Mapp Digital <productmanagement@mapp.com>",
   "repository": {
     "type": "git",
@@ -14,6 +14,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./expo": {
+      "types": "./dist/expo.d.ts",
+      "default": "./dist/expo.js"
     }
   },
   "sideEffects": false,
@@ -47,9 +51,15 @@
   ],
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "^2.0.0",
+    "expo-secure-store": ">=14.2.3",
     "react": ">=19.2.3",
     "react-native": ">=0.85.0",
     "react-native-get-random-values": "^1.11.0 || ^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-secure-store": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -65,6 +75,8 @@
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
+    "expo": "57.0.29",
+    "expo-secure-store": "57.0.4",
     "globals": "^17.0.0",
     "jsdom": "^26.1.0",
     "prettier": "^3.0.0",

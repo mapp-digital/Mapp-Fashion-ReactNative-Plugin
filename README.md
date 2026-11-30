@@ -5,13 +5,15 @@ A React Native SDK that provides easy integration with Dressipi's fashion AI ser
 ## Table of Contents
 
 - [Installation](#installation)
-  - [Additional Dependencies](#additional-dependencies)
+  - [React Native CLI](#react-native-cli)
+  - [Expo](#expo)
   - [Upgrading from 0.1.x](#upgrading-from-01x)
 - [Recommendation API v2](#recommendation-api-v2)
 - [Product views and page context](#product-views-and-page-context)
 - [Linking recommendations to their source page](#linking-recommendations-to-their-source-page)
 - [Quick Start](#quick-start)
 - [Storage Configuration](#storage-configuration)
+  - [Upgrading from the standalone Expo adapter](#upgrading-from-the-standalone-expo-adapter)
 - [API Reference](#api-reference)
   - [DressipiProvider](#dressipiprovider)
   - [useRelatedItems](#userelateditems)
@@ -26,28 +28,48 @@ A React Native SDK that provides easy integration with Dressipi's fashion AI ser
 
 ## Installation
 
+These steps apply once SDK 1.1.0 is available as `latest` on npm. The SDK
+requires React Native 0.85 or newer and React 19.2.3 or newer.
+
+### React Native CLI
+
+Install or upgrade the SDK.
+
 ```bash
-npm install mapp-fashion-react-native-sdk
+npm install mapp-fashion-react-native-sdk@latest
 ```
 
-### Additional Dependencies
-
-This SDK requires React Native 0.85 or newer and React 19.2.3 or newer, plus the
-following peer dependencies:
+For a new integration, install the native dependencies for the default Keychain
+setup.
 
 ```bash
-npm install @react-native-async-storage/async-storage@^2.0.0 react-native-get-random-values@^2.0.0
+npm install @react-native-async-storage/async-storage@^2.0.0 react-native-get-random-values@^2.0.0 react-native-keychain@^10.0.0
 ```
 
-In Expo projects, let Expo choose the versions that match your SDK:
+Rebuild the app after adding native dependencies. On iOS, run
+`npx pod-install` from the app root before rebuilding. Existing SDK 1.x
+integrations can keep their current import and default Keychain storage.
+
+### Expo
+
+Install or upgrade the SDK, then let Expo choose compatible versions of the
+native peer dependencies.
 
 ```bash
+npm install mapp-fashion-react-native-sdk@latest
 npx expo install @react-native-async-storage/async-storage react-native-get-random-values
 ```
 
-The SDK includes the Snowplow tracker, so you don't need to install it yourself.
-After adding these packages, rebuild your native app (including `pod install` on
-iOS). `react-native-keychain` also still needs native linking.
+If you use Expo SecureStore, install it in your app and follow the
+[Expo SecureStore setup](#expo-securestore) to pass the adapter to
+`DressipiProvider`. SecureStore is optional.
+
+```bash
+npx expo install expo-secure-store
+```
+
+Rebuild your native app after adding or changing native dependencies.
+The SDK includes the Snowplow tracker.
 
 ### Upgrading from 0.1.x
 
@@ -59,7 +81,7 @@ steps below, then review the recommendation and tracking changes that follow:
    now installs the Snowplow version it needs.
 2. Remove any `patch-package` patches for `@snowplow/react-native-tracker` 2.x
    (for example the Kotlin nullability patch).
-3. Install the new peer dependencies (see [Additional Dependencies](#additional-dependencies)).
+3. Install the peer dependencies for your app (see [Installation](#installation)).
 4. Pass your app's real version and build number to `DressipiProvider` with the
    `appVersion` and `appBuild` props. Snowplow 4 no longer reads them automatically.
 5. Rebuild the native app.
@@ -249,7 +271,7 @@ export default function App() {
 }
 ```
 
-For an Expo setup, you need to install the [Expo Storage plugin](https://www.npmjs.com/package/mapp-fashion-react-native-sdk-expo).
+For Expo SecureStore, follow [Storage Configuration](#storage-configuration).
 
 ### 2. Use the Hooks
 
@@ -304,11 +326,20 @@ export function ProductRecommendations({ productId }: { productId: string }) {
 
 ## Storage Configuration
 
-The Dressipi SDK supports different secure storage solutions depending on your React Native environment. The SDK automatically defaults to the most commonly used option but allows you to explicitly choose your preferred storage method.
+The Dressipi SDK uses React Native Keychain by default. Expo apps can explicitly
+select Expo SecureStore.
 
 ### Default Storage Behavior
 
-By default, the SDK uses **React Native Keychain** (`react-native-keychain`) for secure credential storage. This works seamlessly in standard React Native applications without any additional configuration.
+React Native CLI apps use **React Native Keychain** (`react-native-keychain`)
+through the main SDK import. Declare Keychain in the app so React Native CLI
+links the native module.
+
+```bash
+npm install react-native-keychain@^10.0.0
+```
+
+On iOS, run `npx pod-install` from the app root before rebuilding.
 
 ```tsx
 import { DressipiProvider } from 'mapp-fashion-react-native-sdk';
@@ -323,41 +354,49 @@ import { DressipiProvider } from 'mapp-fashion-react-native-sdk';
 </DressipiProvider>;
 ```
 
-### Explicit Storage Configuration
+### Expo SecureStore
 
-For Expo applications or when you want to explicitly control the storage method, you can specify the `storage` prop:
+After [installing Expo SecureStore](#expo), import the adapter from the SDK's
+Expo entry point, available in SDK 1.1.0 and later. Pass it to the provider's
+`storage` prop.
 
 ```tsx
 import { DressipiProvider } from 'mapp-fashion-react-native-sdk';
-import { SecureStoreAdapter } from 'mapp-fashion-react-native-sdk-expo';
+import { SecureStoreAdapter } from 'mapp-fashion-react-native-sdk/expo';
+
+const storage = new SecureStoreAdapter();
 
 // Explicitly use Expo SecureStore for Expo applications
 <DressipiProvider
   namespaceId="your-namespace-id"
   domain="your-domain.com"
   clientId="your-client-id"
-  storage={new SecureStoreAdapter()}
+  storage={storage}
 >
   <App />
 </DressipiProvider>;
 ```
 
-### Storage Dependencies
+### Upgrading from the standalone Expo adapter
 
-Make sure you have the appropriate storage library installed for your chosen storage type:
-
-#### For React Native Keychain (Default)
-
-```bash
-npm install react-native-keychain
-# For iOS, run: cd ios && pod install
-```
-
-#### For Expo SecureStore
+Existing Expo apps can upgrade the main SDK and continue using the standalone
+adapter. When you're ready to switch, install SDK 1.1.0 or later.
 
 ```bash
-npm install expo-secure-store
+npm install mapp-fashion-react-native-sdk@latest
+npx expo install expo-secure-store
 ```
+
+Switch the adapter import to `mapp-fashion-react-native-sdk/expo` and keep
+passing it as the provider's `storage` prop. Then remove the standalone package.
+
+```bash
+npm uninstall mapp-fashion-react-native-sdk-expo
+```
+
+The integrated adapter uses the same storage keys and format for saved
+credentials and tracking consent. Rebuild your native app if the SecureStore
+version changes.
 
 ### Storage Features
 
@@ -1975,6 +2014,11 @@ npm run lint:check
 npm run audit:check
 npm run test:tracker
 ```
+
+Keep `package-lock.json` for clean installs. If you remove it with
+`./clean.sh --lock`, regenerate it with `npx --yes npm@11 install`.
+This avoids an npm 10 peer dependency resolution crash when installing without
+the lockfile.
 
 The `minimatch` overrides apply only to ESLint, `@eslint/config-array`, and
 `@typescript-eslint/typescript-estree`. They select the patched 11.x named-export
